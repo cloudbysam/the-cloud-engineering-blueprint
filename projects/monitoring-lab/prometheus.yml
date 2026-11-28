@@ -1,0 +1,9 @@
+#  Prometheus pulls from python-app:5000 every 5 seconds.
+
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'my-python-app'
+    static_configs:
+      - targets: ['python-app:5000']
