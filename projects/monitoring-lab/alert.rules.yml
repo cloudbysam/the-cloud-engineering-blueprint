@@ -1,0 +1,33 @@
+groups:
+  - name: application_alerts
+    rules:
+      # =========================================================================
+      # DEFENSIBLE 3 AM ALERT (Symptom-based, traffic-gated, sustained duration)
+      # =========================================================================
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total[5m]))
+          ) > 0.05
+          and
+          sum(rate(http_requests_total[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx server error rate (> 5% for 5m)"
+          description: "More than 5% of HTTP requests are failing with 5xx errors over the last 5 minutes while active traffic is present. Check application logs, recent deployments, and downstream dependencies."
+
+      # =========================================================================
+      # DELIBERATELY DELETED ALERT (Cause-based, noisy, low user impact)
+      # Kept commented out to document why it was removed from production paging.
+      # =========================================================================
+      # - alert: HighCpuUsage
+      #   expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 75
+      #   for: 30s
+      #   labels:
+      #     severity: critical
+      #   annotations:
+      #     summary: "CPU usage is above 75%"
